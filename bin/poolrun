@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# poolrun launcher — runs the package CLI with the repo's default config if
+# present. Symlink into ~/bin for a global `poolrun` command.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cfg=""
+if [[ -f "$here/poolrun.toml" ]]; then cfg="--config $here/poolrun.toml"; fi
+cd "$here" && exec python3 -m poolrun $cfg "$@"

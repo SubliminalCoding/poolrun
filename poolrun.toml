@@ -1,0 +1,34 @@
+# poolrun configuration — defaults tuned for a 128GB DGX Spark / GB10.
+# Every field maps 1:1 to poolrun/config.py:Config. Override any with a
+# POOLRUN_<FIELD> env var (e.g. POOLRUN_MIN_HEADROOM_GB=24).
+
+listen_host = "127.0.0.1"
+listen_port = 11453
+ollama_url  = "http://localhost:11434"
+
+# --- admission ladder (GB), mirrors the memguard skill ---
+min_headroom_gb = 16.0   # projected free must clear this to admit a load
+floor_gb        = 4.0    # MemAvailable below this => hard abort
+swap_min_gb     = 4.0    # SwapFree below this => never admit a load
+
+# --- footprint estimation (GPU weights are invisible to the cgroup) ---
+footprint_factor     = 1.25   # on-disk weights * this
+footprint_base_gb    = 1.5    # flat per-model runtime/context overhead
+default_footprint_gb = 24.0   # unknown model => assume big & conservative
+
+# --- thinking-mode strip (the local-chat latency tax) ---
+strip_thinking = true
+
+# --- PSI watchdog ---
+watchdog_enabled   = true
+watchdog_interval_s = 2.0
+psi_red_full_avg10 = 40.0
+psi_red_ticks      = 3
+psi_recover_ticks  = 8
+
+keep_alive = "30m"
+
+# --- phantom ledger: TEST-ONLY footprints, load nothing ---
+# Lets a plain curl exercise the refusal path against an oversized "model".
+[phantom_models]
+"monster:200b" = 200.0
